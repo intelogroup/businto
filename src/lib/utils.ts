@@ -62,7 +62,7 @@ export function formatTripDate(dateString: string): string {
  * Format time string (HH:MM:SS or HH:MM) to 12-hour format
  */
 export function formatTripTime(timeString: string): string {
-  if (!timeString) return 'Not set';
+  if (!timeString || typeof timeString !== 'string') return 'Not set';
   
   const parts = timeString.split(':');
   const hours = parseInt(parts[0]);
