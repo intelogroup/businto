@@ -55,11 +55,13 @@ export function getAppBaseUrl(providedUrl?: string): string {
   const isDev = process.env.NODE_ENV === 'development';
   if (isDev) return url.replace(/\/$/, "");
 
-  // In any non-development environment, never let a vercel.app preview URL leak into
-  // outgoing emails. Force the canonical production domain instead.
+  // In production, emailed links always point at the canonical domain:
+  // a caller-provided or env-provided origin (request-derived origins reach
+  // this function from the requests/quotes routes) must never leak into
+  // outgoing emails — not just vercel.app preview URLs.
   const isVercelProd = process.env.VERCEL_ENV === 'production';
   const isProd = process.env.NODE_ENV === 'production' || isVercelProd;
-  if (isProd && url.includes('vercel.app')) {
+  if (isProd && url.replace(/\/$/, "") !== 'https://businto.com') {
     url = 'https://businto.com';
   }
 
