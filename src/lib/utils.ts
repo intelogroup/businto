@@ -50,8 +50,12 @@ export function getServiceTypeConfig(serviceType: 'school' | 'medical' | 'weddin
  * Format trip date in human-friendly format
  */
 export function formatTripDate(dateString: string): string {
+  if (!dateString || typeof dateString !== 'string') return 'Not set';
+
   const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', { 
+  if (isNaN(date.getTime())) return 'Not set';
+
+  return date.toLocaleDateString('en-US', {
     month: 'short', 
     day: 'numeric', 
     year: 'numeric' 
