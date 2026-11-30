@@ -108,7 +108,7 @@ export function requestMatchesOperatorSpecialties(
   specialties: string[] | null | undefined,
   serviceType: string | null | undefined
 ): boolean {
-  if (!specialties || specialties.length === 0) return true;
+  if (!Array.isArray(specialties) || specialties.length === 0) return true;
   return !!serviceType && specialties.includes(serviceType);
 }
 
