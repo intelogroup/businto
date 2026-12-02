@@ -14,7 +14,7 @@ export function obfuscateAddress(address: string, city?: string, state?: string)
     // Regular expression to match unit/apartment numbers
     const unitRegex = /,\s*(?:Apt|Unit|Suite|Ste|#)\s*[\w\d-]+/gi;
 
-    let masked = address.replace(houseNumberRegex, "");
+    let masked = address.trimStart().replace(houseNumberRegex, "");
     masked = masked.replace(unitRegex, "");
 
     return masked.trim();
@@ -31,7 +31,7 @@ export function maskStreetNumber(address: string): string {
     const houseNumberRegex = /^\d+[-\w]*/;
     
     // Replace street number with xxx
-    const masked = address.replace(houseNumberRegex, "xxx");
+    const masked = address.trimStart().replace(houseNumberRegex, "xxx");
     
     // Remove unit/apartment numbers for privacy
     const unitRegex = /,\s*(?:Apt|Unit|Suite|Ste|#)\s*[\w\d-]+/gi;
