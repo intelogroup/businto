@@ -67,9 +67,14 @@ export function formatTripDate(dateString: string): string {
  */
 export function formatTripTime(timeString: string): string {
   if (!timeString || typeof timeString !== 'string') return 'Not set';
-  
-  const parts = timeString.split(':');
+
+  const parts = timeString.trim().split(':');
+  if (parts.length < 2 || parts.length > 3) return 'Not set';
+  if (!parts.every((p) => /^\d+$/.test(p))) return 'Not set';
   const hours = parseInt(parts[0]);
+  const minutesNum = parseInt(parts[1]);
+  const secondsNum = parts.length === 3 ? parseInt(parts[2]) : 0;
+  if (hours > 23 || minutesNum > 59 || secondsNum > 59) return 'Not set';
   const minutes = parts[1];
   const ampm = hours >= 12 ? 'PM' : 'AM';
   const displayHours = hours % 12 || 12;
