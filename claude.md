@@ -56,3 +56,5 @@ i know some of the real features will need real device /network ,real email to t
 - Deploy trigger: `vercel --prod`
 - Deploy status: `vercel ls --prod`
 - Health check: https://businto.com
+
+- **Pre-merge supersession & coherence review:** mergeability (clean merge + green CI) is necessary, never sufficient. Before merging any branch or PR, check the candidate against current main and parallel work from other sessions/platforms: no duplication of what main already does, no superseded approach (when two implementations solve the same problem, the better one wins and the other closes as superseded), no obsolescence from intervening changes, coherence with the codebase's established direction, and net positive value. Branches are candidates competing on merit, not a queue drained in order of mergeability.
