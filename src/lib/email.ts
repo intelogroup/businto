@@ -49,7 +49,9 @@ async function getEtherealTransporter() {
  * Forces businto.com in production environments.
  */
 export function getAppBaseUrl(providedUrl?: string): string {
-  let url = providedUrl || process.env.NEXT_PUBLIC_APP_URL || 'https://businto.com';
+  // A shape-shifted provided value denotes no provided URL, not a crash
+  const provided = typeof providedUrl === 'string' ? providedUrl : '';
+  let url = provided || process.env.NEXT_PUBLIC_APP_URL || 'https://businto.com';
 
   // If we are explicitly testing or in dev, allow localhost/previews
   const isDev = process.env.NODE_ENV === 'development';
