@@ -122,7 +122,10 @@ export const DEFAULT_QUOTE_EXPIRY_HOURS = 24;
  * @returns ISO string for the expiry timestamp
  */
 export function calculateQuoteExpiry(hoursFromNow: number = DEFAULT_QUOTE_EXPIRY_HOURS): string {
+  const hours = typeof hoursFromNow === 'number' && Number.isFinite(hoursFromNow)
+    ? hoursFromNow
+    : DEFAULT_QUOTE_EXPIRY_HOURS;
   const expiry = new Date();
-  expiry.setHours(expiry.getHours() + hoursFromNow);
+  expiry.setHours(expiry.getHours() + hours);
   return expiry.toISOString();
 }
