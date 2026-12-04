@@ -16,6 +16,8 @@ function getEnv(name: string): string | undefined {
  * If no country code is provided, defaults to US (1).
  */
 export function formatPhoneNumber(phone: string): string {
+  // A shape-shifted stored value denotes no usable number, not a crash
+  if (typeof phone !== 'string') return '';
   // Remove all non-numeric characters (including any leading '+')
   const cleaned = phone.replace(/\D/g, '');
 
