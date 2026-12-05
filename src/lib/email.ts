@@ -719,7 +719,10 @@ export const emailTemplates = {
     }
 
     // Shorten fuzzy address for subject line to avoid rejection by mail servers
-    const shortLocation = data.pickupFuzzy.split(',')[0];
+    // A shape-shifted stored fuzzy location denotes no usable short
+    // location, not a crash (sibling location helpers return '' for
+    // non-strings).
+    const shortLocation = typeof data.pickupFuzzy === 'string' ? data.pickupFuzzy.split(',')[0] : '';
 
     return {
       subject: `${data.serviceTypeDisplay} inquiry - ${shortLocation}`,
