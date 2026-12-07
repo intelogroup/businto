@@ -946,8 +946,8 @@ export const emailTemplates = {
     const quoteRows = data.quotes.map((q) => `
       <tr style="border-bottom: 1px solid #e5e7eb;">
         <td style="padding: 12px 16px; font-weight: 600; color: #111827;">${q.operatorName}</td>
-        <td style="padding: 12px 16px; font-size: 18px; font-weight: 700; color: #16a34a;">$${q.price.toFixed(2)}</td>
-        <td style="padding: 12px 16px; color: #6b7280; text-transform: capitalize;">${q.vehicleType.replace(/_/g, ' ')}</td>
+        <td style="padding: 12px 16px; font-size: 18px; font-weight: 700; color: #16a34a;">${typeof q.price === 'number' && Number.isFinite(q.price) ? `$${q.price.toFixed(2)}` : 'TBD'}</td>
+        <td style="padding: 12px 16px; color: #6b7280; text-transform: capitalize;">${typeof q.vehicleType === 'string' ? q.vehicleType.replace(/_/g, ' ') : '—'}</td>
         <td style="padding: 12px 16px; color: #6b7280; font-size: 13px;">${q.note || '—'}</td>
       </tr>
     `).join('');
