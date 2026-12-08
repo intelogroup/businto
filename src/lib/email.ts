@@ -277,8 +277,9 @@ export const emailTemplates = {
         ? data.appBaseUrl!
         : `${getAppBaseUrl(data.appBaseUrl)}/trips/${data.requestId}${data.accessToken ? `?token=${encodeURIComponent(data.accessToken)}` : ''}`);
 
+    const priceUsable = typeof data.price === 'number' && Number.isFinite(data.price);
     return {
-      subject: `New Quote Received: $${data.price} from ${data.operatorName}`,
+      subject: `New Quote Received: ${priceUsable ? `$${data.price}` : 'Estimate (TBD)'} from ${data.operatorName}`,
       html: `
       <!DOCTYPE html>
       <html>
@@ -306,7 +307,7 @@ export const emailTemplates = {
               <p>Great news! An operator has submitted a quote for your transport request.</p>
 
               <div class="quote-card">
-                <div class="price">${data.price === 0 ? 'Estimate (TBD)' : `$${data.price.toFixed(2)}`}</div>
+                <div class="price">${!priceUsable || data.price === 0 ? 'Estimate (TBD)' : `$${data.price.toFixed(2)}`}</div>
                 <div class="operator">${data.operatorName}</div>
                 <div class="vehicle">${data.vehicleType}</div>
               </div>
