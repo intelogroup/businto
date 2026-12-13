@@ -127,7 +127,7 @@ export const smsTemplates = {
   }),
   
   newMessage: (data: { senderName: string; requestId: string; appUrl: string }) => ({
-    content: `[Businto] New message from ${data.senderName} regarding Trip #${data.requestId.slice(0, 8)}. Read: ${data.appUrl}/trips/${data.requestId}`,
+    content: `[Businto] New message from ${data.senderName} regarding Trip #${typeof data.requestId === 'string' ? data.requestId.slice(0, 8) : ''}. Read: ${data.appUrl}/trips/${data.requestId}`,
     tag: 'new_message_alert'
   })
 };
