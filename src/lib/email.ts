@@ -72,6 +72,18 @@ export function getAppBaseUrl(providedUrl?: string): string {
   return finalUrl;
 }
 
+// Money rendering for email templates (systemic fix, BUS-OPERATOR-ORDER-PAYOUT-SHAPE-001
+// family): only a genuine finite number denotes a usable amount. Any other
+// shape renders 'TBD' — never a bare TypeError from .toFixed and never a
+// fabricated $ figure. Every template amount routes through these helpers.
+export function usableAmount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+export function fmtUsdOrTbd(value: unknown): string {
+  return usableAmount(value) ? `$${value.toFixed(2)}` : 'TBD';
+}
+
 interface EmailOptions {
   to: string;
   subject: string;
@@ -412,7 +424,7 @@ export const emailTemplates = {
                 </div>
                 <div class="detail-row" style="border-top: 2px solid #e5e7eb; padding-top: 12px; margin-top: 15px;">
                   <span class="detail-label" style="font-weight: bold; color: #111827;">Payout Amount</span>
-                  <span class="detail-value" style="font-size: 20px; font-weight: 800; color: #059669;">${data.quoteAmount === 0 ? 'TBD' : `$${data.quoteAmount.toFixed(2)}`}</span>
+                  <span class="detail-value" style="font-size: 20px; font-weight: 800; color: #059669;">${usableAmount(data.quoteAmount) && data.quoteAmount !== 0 ? fmtUsdOrTbd(data.quoteAmount) : 'TBD'}</span>
                 </div>
               </div>
 
@@ -504,7 +516,7 @@ export const emailTemplates = {
                 </div>
               </div>
 
-              <div class="total">$${data.amount.toFixed(2)}</div>
+              <div class="total">${fmtUsdOrTbd(data.amount)}</div>
 
               <div class="contact-card">
                 <h3 style="margin-top: 0; color: #3730a3; font-size: 16px;">📞 Operator Contact Details</h3>
@@ -582,7 +594,7 @@ export const emailTemplates = {
     routingFee?: number;
     operatorQuote?: number;
   }) => ({
-    subject: `Payment Received: $${(data.routingFee || 1.99).toFixed(2)} Platform Routing Fee`,
+    subject: `Payment Received: ${fmtUsdOrTbd(usableAmount(data.routingFee) && data.routingFee ? data.routingFee : 1.99)} Platform Routing Fee`,
     html: `
       <!DOCTYPE html>
       <html>
@@ -610,14 +622,14 @@ export const emailTemplates = {
               <p>Your platform routing fee has been processed successfully.</p>
 
               <div style="text-align: center;">
-                <div class="amount">$${(data.routingFee || 1.99).toFixed(2)}</div>
+                <div class="amount">${fmtUsdOrTbd(usableAmount(data.routingFee) && data.routingFee ? data.routingFee : 1.99)}</div>
                 <p style="color: #6b7280;">Booking: ${data.confirmationCode}</p>
               </div>
 
               <div class="notice">
                 <p style="margin: 0; font-size: 14px;"><strong>⚠️ Important Payment Notice</strong></p>
                 <p style="margin: 8px 0 0 0; font-size: 13px;">
-                  This payment is the <strong>platform routing fee only</strong>. You will pay the operator <strong>$${(data.operatorQuote || data.amount).toFixed(2)}</strong> directly for your trip.
+                  This payment is the <strong>platform routing fee only</strong>. You will pay the operator <strong>${fmtUsdOrTbd(usableAmount(data.operatorQuote) && data.operatorQuote ? data.operatorQuote : data.amount)}</strong> directly for your trip.
                 </p>
               </div>
 
@@ -625,11 +637,11 @@ export const emailTemplates = {
                 <p style="margin: 0 0 10px 0; font-weight: bold;">Payment Breakdown:</p>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
                   <span>Platform Routing Fee (paid now)</span>
-                  <span style="font-weight: bold; color: #16a34a;">$${(data.routingFee || 1.99).toFixed(2)}</span>
+                  <span style="font-weight: bold; color: #16a34a;">${fmtUsdOrTbd(usableAmount(data.routingFee) && data.routingFee ? data.routingFee : 1.99)}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid #d1d5db;">
                   <span>Trip Cost (pay operator directly)</span>
-                  <span style="font-weight: bold;">$${(data.operatorQuote || data.amount).toFixed(2)}</span>
+                  <span style="font-weight: bold;">${fmtUsdOrTbd(usableAmount(data.operatorQuote) && data.operatorQuote ? data.operatorQuote : data.amount)}</span>
                 </div>
               </div>
 
