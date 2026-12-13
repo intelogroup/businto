@@ -765,7 +765,7 @@ export const emailTemplates = {
           <div class="container">
             <div class="header">
               <h1 style="color: #111827; margin: 0;">${config.greeting}</h1>
-              <p style="margin: 10px 0 0 0; font-size: 14px; color: #6b7280;">Request ID: ${data.requestId.slice(0, 8)}</p>
+              <p style="margin: 10px 0 0 0; font-size: 14px; color: #6b7280;">Request ID: ${typeof data.requestId === 'string' ? data.requestId.slice(0, 8) : ''}</p>
             </div>
 
             <div class="content">
