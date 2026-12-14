@@ -49,9 +49,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'User profile not found' }, { status: 404 });
     }
 
-    // Generate tracking-resistant claim link for the trip
-    const claimLink = await generateTripViewLink(tripRequestId, user.id, profile.email);
-
     // Fetch the request + most recent quote for context
     const { data: tripRequest, error: requestError } = await supabase
       .from('transport_requests')
@@ -85,6 +82,12 @@ export async function POST(request: NextRequest) {
     if (!isOpenRequestStatus((tripRequest as any).status)) {
       return NextResponse.json({ error: 'Request is no longer active' }, { status: 409 });
     }
+
+    // CLAIM-MINT ORDER (BUS-NOTIFY-CLAIM-MINT-ORDER-001): the claim link
+    // is a persistent trip_view credential (createClaimCode, 30 days), so
+    // it is generated only AFTER ownership and lifecycle are verified —
+    // a refused call (foreign, closed, or missing request) mints nothing.
+    const claimLink = await generateTripViewLink(tripRequestId, user.id, profile.email);
 
     // Use the most recent quote for the email template
     // Note: Supabase returns joined relations as arrays when using shorthand select
