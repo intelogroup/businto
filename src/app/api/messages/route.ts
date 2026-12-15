@@ -3,12 +3,28 @@ import { supabaseAdmin as supabase, requireUser } from '@/lib/supabase/admin';
 import { sendSMS, smsTemplates } from '@/lib/sms';
 import { validateRequestParticipation } from '@/lib/policy';
 import { parsePagination, parseTextField, parseBooleanField } from '@/lib/boundary';
+import { checkRateLimit } from '@/lib/rate-limit';
+
+// BOUNDARY (BUS-MSG-FLOOD-FANOUT-001): every accepted send fans out to
+// a message row, a notification row, and a platform-paid SMS attempt,
+// so sends are bounded per authenticated sender — the same
+// checkRateLimit discipline the chat and geocode routes apply to
+// their platform-paid fan-out.
+const MESSAGE_RATE_LIMIT = 20; // sends per user per hour (default window)
 
 export async function POST(request: NextRequest) {
   try {
     const user = await requireUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Throttle before any validation, insert, or fan-out work.
+    if (!checkRateLimit(`messages:user:${user.id}`, MESSAGE_RATE_LIMIT)) {
+      return NextResponse.json(
+        { error: 'Too many messages. Please wait before sending another message.' },
+        { status: 429 }
+      );
     }
 
     const { request_id, booking_id, sender_id, recipient_id, content } = await request.json();
