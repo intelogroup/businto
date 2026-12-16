@@ -6,6 +6,14 @@ import { generateTripViewLink } from '@/lib/email-helpers';
 import { sendSMS, smsTemplates } from '@/lib/sms';
 import { isOpenRequestStatus } from '@/lib/request-status';
 import { parsePositiveInteger } from '@/lib/boundary';
+import { checkRateLimit } from '@/lib/rate-limit';
+
+// BOUNDARY (BUS-NOTIFY-FLOOD-FANOUT-001): every accepted call mints a
+// persistent claim code and fans out to a platform-paid email (and SMS
+// when opted in), so calls are bounded per authenticated user — the
+// same checkRateLimit discipline the messages route applies to its
+// paid fan-out.
+const NOTIFY_RATE_LIMIT = 20; // notifications per user per hour (default window)
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,6 +24,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     // ─────────────────────────────────────────────────────────────────────
+
+    // Throttle before any profile fetch, claim-code mint, or paid send.
+    if (!checkRateLimit(`quotes-notify:user:${user.id}`, NOTIFY_RATE_LIMIT)) {
+      return NextResponse.json(
+        { error: 'Too many notifications. Please wait before sending another notification.' },
+        { status: 429 }
+      );
+    }
 
     const { tripRequestId, quoteCount, emailType } = await request.json();
 
