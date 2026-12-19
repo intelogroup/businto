@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { verifyUserTripToken } from '@/lib/tokens';
 import { logEvent } from '@/lib/event-logger';
-import { USER_TRIP_VIEW_SELECT, toUserTripView } from '@/lib/trip-view';
+import { USER_TRIP_VIEW_SELECT, toUserTripView , toRiderQuoteView } from '@/lib/trip-view';
 
 export async function GET(
     request: NextRequest,
@@ -76,11 +76,29 @@ export async function GET(
             return NextResponse.json({ error: 'Unauthorized access' }, { status: 403 });
         }
 
-        // Fetch quotes
+        // Fetch quotes — explicit rider-facing columns only
+        // (BUS-TRIP-TOKEN-QUOTE-DISCLOSURE-001): select('*') handed the
+        // token bearer internal quote columns (submitted_by, metadata).
         const { data: quotes, error: quotesError } = await supabaseAdmin
             .from('quotes')
             .select(`
-        *,
+        id,
+        request_id,
+        operator_id,
+        total_price,
+        base_fare,
+        distance_charge,
+        additional_fees,
+        vehicle_type,
+        vehicle_year,
+        vehicle_capacity,
+        vehicle_photo_url,
+        wheelchair_accessible,
+        note,
+        response_time_mins,
+        status,
+        expires_at,
+        created_at,
         operator:operators (
           id,
           company_name,
@@ -103,7 +121,7 @@ export async function GET(
             return NextResponse.json({ error: 'Failed to fetch quotes' }, { status: 500 });
         }
 
-        return NextResponse.json({ trip: toUserTripView(trip), quotes });
+        return NextResponse.json({ trip: toUserTripView(trip), quotes: (quotes || []).map(toRiderQuoteView) });
     } catch (error) {
         console.error('Error in tokenized trip fetch:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
