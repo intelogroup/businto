@@ -52,3 +52,28 @@ export function toUserTripView(row: Record<string, any>): UserTripView {
     created_at: row.created_at,
   };
 }
+
+/**
+ * Rider-facing quote projection for the same token views
+ * (BUS-TRIP-TOKEN-QUOTE-DISCLOSURE-001): the quotes fetch used select('*')
+ * and returned rows whole, handing the token bearer internal quote
+ * columns (submitted_by auth-user id, free-form metadata). Build the
+ * response from an explicit field list so a column added to quotes
+ * later cannot leak by default. The nested operator object is already
+ * field-listed at the query site and passes through unchanged.
+ */
+export const RIDER_QUOTE_FIELDS = [
+  'id', 'request_id', 'operator_id', 'total_price', 'base_fare',
+  'distance_charge', 'additional_fees', 'vehicle_type', 'vehicle_year',
+  'vehicle_capacity', 'vehicle_photo_url', 'wheelchair_accessible',
+  'note', 'response_time_mins', 'status', 'expires_at', 'created_at',
+] as const;
+
+export function toRiderQuoteView(row: Record<string, any>): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const f of RIDER_QUOTE_FIELDS) {
+    if (f in row) out[f] = row[f];
+  }
+  if (row.operator !== undefined) out.operator = row.operator;
+  return out;
+}
